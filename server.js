@@ -4,22 +4,19 @@ const express = require("express");
 const app = express();
 app.use(express.json());
 
-const wss = new WebSocket.Server({ port: 8080 });
+/* ---------------------------------------
+   HEALTH CHECK ENDPOINT
+--------------------------------------- */
+
+app.get("/health", (req, res) => {
+    res.status(200).send("OK");
+});
+
+/* ---------------------------------------
+   EXPRESS API
+--------------------------------------- */
 
 let printers = [];
-
-wss.on("connection", (ws) => {
-
-    console.log("Printer connected");
-
-    printers.push(ws);
-
-    ws.on("close", () => {
-        printers = printers.filter(p => p !== ws);
-        console.log("Printer disconnected");
-    });
-
-});
 
 app.post("/print", (req, res) => {
 
@@ -36,6 +33,27 @@ app.post("/print", (req, res) => {
 
 });
 
-app.listen(3000, () => {
-    console.log("Print API running on port 3000");
+/* ---------------------------------------
+   SERVER + WEBSOCKET (RENDER COMPATIBLE)
+--------------------------------------- */
+
+const PORT = process.env.PORT || 3000;
+
+const server = app.listen(PORT, () => {
+    console.log("Server running on port", PORT);
+});
+
+const wss = new WebSocket.Server({ server });
+
+wss.on("connection", (ws) => {
+
+    console.log("Printer connected");
+
+    printers.push(ws);
+
+    ws.on("close", () => {
+        printers = printers.filter(p => p !== ws);
+        console.log("Printer disconnected");
+    });
+
 });
