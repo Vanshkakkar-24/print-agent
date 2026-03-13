@@ -22,6 +22,8 @@ app.post("/print", (req, res) => {
 
     const content = req.body.content;
 
+    console.log("Print request received");
+
     printers.forEach(p => {
         p.send(JSON.stringify({
             type: "print",
